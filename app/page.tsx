@@ -2,10 +2,15 @@ import { ArrowRight } from 'lucide-react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import FeaturedCard from './components/FeaturedCard';
-import PropertyCard from './components/PropertyCard';
-import { featuredProperties, nearbyProperties } from './data/mockProperties';
+import PropertiesList from './components/PropertiesList';
+import { getProperties, getFeaturedProperties } from './actions/properties';
 
-export default function Home() {
+export default async function Home() {
+  const [featuredProperties, initialProperties] = await Promise.all([
+    getFeaturedProperties(),
+    getProperties(1),
+  ]);
+
   return (
     <>
       <Navbar />
@@ -28,7 +33,19 @@ export default function Home() {
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {featuredProperties.map((property) => (
-              <FeaturedCard key={property.id} property={property} />
+              <FeaturedCard key={property.id} property={{
+                id: property.id,
+                title: property.title,
+                location: property.location,
+                price: property.price,
+                priceType: property.price_type,
+                beds: property.beds,
+                baths: property.baths,
+                sqft: property.sqft,
+                image: property.image,
+                badge: property.badge || undefined,
+                featured: property.featured,
+              }} />
             ))}
           </div>
         </section>
@@ -47,17 +64,7 @@ export default function Home() {
             </div>
           </div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {nearbyProperties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
-            ))}
-          </div>
-          
-          <div className="mt-12 text-center">
-            <button className="px-8 py-3 bg-white border border-nordic-dark/10 hover:border-mosque hover:text-mosque text-nordic-dark font-medium rounded-lg transition-all hover:shadow-md">
-              Load more properties
-            </button>
-          </div>
+          <PropertiesList initialData={initialProperties} />
         </section>
       </main>
     </>
